@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Home, LayoutGrid, Heart, MessageCircle, Menu, X, Truck, Sparkles, HeartHandshake } from "lucide-react";
 import { Sheet, SheetTrigger, SheetContent, SheetTitle, SheetDescription, SheetClose } from "@/components/ui/sheet";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
@@ -8,37 +8,59 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
-import hero from "../assets/hero.jpg.asset.json";
-import p1 from "../assets/p1.jpg.asset.json";
-import p2 from "../assets/p2.jpg.asset.json";
-import p3 from "../assets/p3.jpg.asset.json";
-import p4 from "../assets/p4.jpg.asset.json";
-import p5 from "../assets/p5.jpg.asset.json";
-import p6 from "../assets/p6.jpg.asset.json";
 import logo from "../assets/jolie-logo.png.asset.json";
 
-const WHATS = "5519995086836";
+const WHATS_LINK = "https://api.whatsapp.com/message/DBAZLUTCUP3AK1?autoload=1&app_absent=0&utm_source=ig";
 const INSTA = "https://instagram.com/jo_lie.boutique";
-const waLink = (msg: string) => `https://wa.me/${WHATS}?text=${encodeURIComponent(msg)}`;
+const waLink = (_msg: string) => WHATS_LINK;
 
-const CATEGORIAS = ["Todos", "Sutiãs", "Bodies", "Conjuntos", "Pijamas", "Robes"] as const;
+const CATEGORIAS = ["Todos", "Moda íntima", "Shorts", "Acessórios", "Pijamas", "Blusinhas"] as const;
 type Categoria = (typeof CATEGORIAS)[number];
 
-const produtos: { nome: string; img: string; categoria: Exclude<Categoria, "Todos"> }[] = [
-  { nome: "Sutiã de Renda", img: p1.url, categoria: "Sutiãs" },
-  { nome: "Pijama de Cetim", img: p2.url, categoria: "Pijamas" },
-  { nome: "Body de Renda", img: p3.url, categoria: "Bodies" },
-  { nome: "Robe de Seda", img: p4.url, categoria: "Robes" },
-  { nome: "Conjunto de Calcinha em Renda", img: p5.url, categoria: "Conjuntos" },
-  { nome: "Camisola de Cetim com Renda", img: p6.url, categoria: "Pijamas" },
+const produtos: {
+  nome: string;
+  img: string;
+  categoria: Exclude<Categoria, "Todos">;
+  preco?: string;
+  tamanhos?: string;
+}[] = [
+  { nome: "Muscle Tee Vermelha", img: "look-muscle-tee-vermelha-shorts-branco-1.avif", categoria: "Blusinhas", preco: "R$ 40,00", tamanhos: "Tamanhos M e G" },
+  { nome: "Shorts de Alfaiataria Branco", img: "shorts-alfaiataria-branco-cinto.avif", categoria: "Shorts", preco: "R$ 54,00", tamanhos: "Tamanhos P, M, G e GG" },
+  { nome: "Lingerie", img: "moda-intima-lingerie-1.avif", categoria: "Moda íntima" },
+  { nome: "Pijama de Alcinha", img: "pijama-alcinha.avif", categoria: "Pijamas" },
+  { nome: "Blusinha Delicada", img: "blusinhas-30out-1.avif", categoria: "Blusinhas" },
+  { nome: "Calcinha Preta com Acabamento Lilás", img: "moda-intima-calcinha-preta.avif", categoria: "Moda íntima" },
+  { nome: "Shorts de Alfaiataria", img: "shorts-alfaiataria.avif", categoria: "Shorts" },
+  { nome: "Blusinha Charmosa", img: "blusinhas-26out-1.avif", categoria: "Blusinhas" },
+  { nome: "Pijama Estampado", img: "pijama-estampado-1.avif", categoria: "Pijamas" },
+  { nome: "Calcinhas", img: "moda-intima-calcinhas.avif", categoria: "Moda íntima" },
+  { nome: "Regata Básica", img: "blusinhas-regata.avif", categoria: "Blusinhas" },
+  { nome: "Bota com Pedrarias", img: "acessorios-bota-pedrarias.avif", categoria: "Acessórios" },
+  { nome: "Blusinha Curinga", img: "blusinhas-curinga-1.avif", categoria: "Blusinhas" },
+  { nome: "Lingerie de Renda", img: "moda-intima-lingerie-renda-1.avif", categoria: "Moda íntima" },
+  { nome: "Conjunto Short Doll de Renda", img: "pijama-short-doll-renda.avif", categoria: "Pijamas" },
+  { nome: "Top Cropped Corselete Preto", img: "blusinhas-top-cropped-corselete-1.avif", categoria: "Blusinhas" },
+  { nome: "Conjunto Preto", img: "moda-intima-conjunto-preto.avif", categoria: "Moda íntima", tamanhos: "Tamanho GG" },
+  { nome: "Blusa Curinga", img: "blusinhas-blusa-curinga.avif", categoria: "Blusinhas" },
+  { nome: "Meias", img: "acessorios-meias.avif", categoria: "Acessórios" },
+  { nome: "Muscle Tee", img: "blusinhas-muscle-tee-1.avif", categoria: "Blusinhas" },
+  { nome: "Kit Lingerie Preta e Body Splash", img: "moda-intima-kit-lingerie-preta-body-splash.avif", categoria: "Moda íntima" },
+  { nome: "Blusa Regata TXC", img: "blusinhas-regata-txc-1.avif", categoria: "Blusinhas" },
+  { nome: "Blusa Gola Alta Marrom", img: "blusinhas-gola-alta-marrom-1.avif", categoria: "Blusinhas" },
+  { nome: "Calcinha Rosa com Laço", img: "moda-intima-calcinha-rosa-laco-1.avif", categoria: "Moda íntima" },
+  { nome: "Blusa Canelada Preta", img: "blusinhas-canelada-preta-1.avif", categoria: "Blusinhas" },
+  { nome: "Muscle Tee Preta", img: "blusinhas-muscle-tee-preta.avif", categoria: "Blusinhas" },
+  { nome: "Tee Nada Básica", img: "blusinhas-tee.avif", categoria: "Blusinhas", tamanhos: "Tamanhos M e G" },
+  { nome: "Blusa Gola Alta", img: "blusinhas-gola-alta.avif", categoria: "Blusinhas", tamanhos: "Tamanhos P ao GG" },
+  { nome: "Blusa Country", img: "blusinhas-country.avif", categoria: "Blusinhas" },
 ];
 
 const categorias: { nome: Exclude<Categoria, "Todos">; img: string }[] = [
-  { nome: "Sutiãs", img: p1.url },
-  { nome: "Bodies", img: p3.url },
-  { nome: "Conjuntos", img: p5.url },
-  { nome: "Pijamas", img: p2.url },
-  { nome: "Robes", img: p4.url },
+  { nome: "Moda íntima", img: "sutiã.avif" },
+  { nome: "Shorts", img: "shorts.avif" },
+  { nome: "Acessórios", img: "acessorios.avif" },
+  { nome: "Pijamas", img: "pijama.avif" },
+  { nome: "Blusinhas", img: "blusinhas.avif" },
 ];
 
 const duvidas = [
@@ -112,7 +134,7 @@ function CategoryStrip({ onSelect }: { onSelect: (c: Categoria) => void }) {
             Ver tudo →
           </a>
         </div>
-        <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
+        <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0 sm:pb-0 sm:scroll-px-0 [&::-webkit-scrollbar]:hidden">
           {categorias.map((c) => (
             <a
               key={c.nome}
@@ -148,11 +170,11 @@ function Statement() {
       <div className="mx-auto max-w-3xl">
         <p className="text-[11px] uppercase tracking-[0.4em] text-gold">A Jolie</p>
         <p className="mt-6 font-serif text-4xl italic leading-tight sm:text-5xl">
-          “Jolie significa bonita — e é assim que queremos que você se sinta.”
+          “Jolie significa bonita. E é assim que queremos que você se sinta.”
         </p>
         <span className="mx-auto mt-8 block h-px w-24 bg-gold" aria-hidden />
         <p className="mx-auto mt-8 max-w-xl text-sm leading-relaxed text-primary-foreground/80">
-          Peças de moda íntima selecionadas em Leme-SP, com conforto, delicadeza e sofisticação — e atendimento personalizado pelo WhatsApp.
+          Moda feminina selecionada em Leme-SP: lingerie, blusinhas, pijamas, vestidos e conjuntos para todos os momentos, do dia a dia à ocasião especial. Peças que unem conforto, delicadeza e sofisticação, com atendimento personalizado pelo WhatsApp.
         </p>
       </div>
       <div className="mx-auto mt-12 grid max-w-6xl gap-8 text-left sm:grid-cols-3">
@@ -173,10 +195,10 @@ function Statement() {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Jolie Boutique | Lingerie e moda íntima em Leme-SP" },
-      { name: "description", content: "Catálogo de lingerie e moda íntima da Jolie Boutique. Atendimento personalizado pelo WhatsApp e envio para todo o Brasil." },
-      { property: "og:title", content: "Jolie Boutique | Lingerie e moda íntima" },
-      { property: "og:description", content: "Elegância que veste você. Leme-SP, envio para todo o Brasil." },
+      { title: "Jolie Boutique | Moda feminina e lingerie em Leme-SP" },
+      { name: "description", content: "Loja de moda feminina em Leme-SP: lingerie, blusas femininas, pijamas, vestidos e conjuntos. Atendimento personalizado pelo WhatsApp e envio para todo o Brasil." },
+      { property: "og:title", content: "Jolie Boutique | Moda feminina em Leme-SP" },
+      { property: "og:description", content: "Elegância que veste você. Moda feminina e lingerie em Leme-SP, envio para todo o Brasil." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -226,9 +248,9 @@ function Nav() {
   const [open, setOpen] = useState(false);
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-gold/40 bg-primary/95 text-primary-foreground backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 md:h-16 md:px-5">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:h-24 md:px-5">
         <a href="#inicio" aria-label="Jolie Boutique, ir para o início" className="flex min-h-11 items-center rounded-lg">
-          <LogoMark className="h-9 w-auto rounded-lg md:h-14" />
+          <LogoMark className="h-12 w-auto md:h-20" />
         </a>
         <nav className="hidden gap-8 md:flex">
           {navLinks.map(([h, l]) => (
@@ -304,12 +326,17 @@ function FloatingWhatsApp() {
 function Hero() {
   const [heroFailed, setHeroFailed] = useState(false);
   return (
-    <section id="inicio" className="relative flex min-h-svh items-end overflow-hidden pt-14">
+    <section id="inicio" className="relative flex min-h-svh items-end overflow-hidden pt-16 md:pt-24">
       {!heroFailed ? (
-        <img
-          src={hero.url}
-          alt="Lingerie de renda vinho com detalhes dourados"
-          fetchPriority="high"
+        <video
+          src="backgroudanimado.mp4"
+          poster="backgroud.avif"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-hidden
           onError={() => setHeroFailed(true)}
           className="absolute inset-0 size-full object-cover object-[70%_center] md:object-center"
         />
@@ -322,8 +349,11 @@ function Hero() {
       )}
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-primary/95 via-primary/45 to-primary/10" />
       <div className="relative mx-auto w-full max-w-6xl px-5 pb-24 pt-40 md:pb-28">
-        <Badge className="rounded-full border border-gold/60 bg-primary/70 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.3em] text-gold-light backdrop-blur">
-          Moda íntima &amp; lingerie · Leme-SP
+        <Badge className="hidden rounded-full border border-gold/60 bg-primary/70 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.3em] text-gold-light backdrop-blur md:inline-flex">
+          Moda feminina · Leme-SP
+        </Badge>
+        <Badge className="rounded-full border border-gold/60 bg-primary/70 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.3em] text-gold-light backdrop-blur md:hidden">
+          Moda feminina
         </Badge>
         <h1 className="mt-5 max-w-2xl text-balance font-serif text-5xl leading-[1.12] text-white sm:text-6xl md:text-7xl">
           Elegância que veste <span className="italic text-gold">você.</span>
@@ -346,11 +376,50 @@ function Hero() {
   );
 }
 
+function Preloader() {
+  const [subindo, setSubindo] = useState(false);
+  const [fora, setFora] = useState(false);
+  const jaFoi = useRef(false);
+  useEffect(() => {
+    let t1: ReturnType<typeof setTimeout> | undefined;
+    let t2: ReturnType<typeof setTimeout> | undefined;
+    const esconder = () => {
+      if (jaFoi.current) return;
+      jaFoi.current = true;
+      t1 = setTimeout(() => setSubindo(true), 400);
+      t2 = setTimeout(() => setFora(true), 1200);
+    };
+    if (document.readyState === "complete") esconder();
+    else window.addEventListener("load", esconder, { once: true });
+    const seguranca = setTimeout(esconder, 2500);
+    return () => {
+      window.removeEventListener("load", esconder);
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(seguranca);
+    };
+  }, []);
+  if (fora) return null;
+  return (
+    <div
+      aria-hidden
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-primary transition-transform duration-700 ease-in-out ${subindo ? "-translate-y-full" : "translate-y-0"}`}
+    >
+      <LogoMark className="h-20 w-auto animate-pulse" />
+      <span className="mt-8 block h-px w-24 overflow-hidden bg-white/15">
+        <span className="block h-full w-full origin-left animate-[preloader-bar_1.2s_ease-out_forwards] bg-gold" />
+      </span>
+      <span className="mt-4 text-[10px] uppercase tracking-[0.4em] text-gold-light">Jolie Boutique</span>
+    </div>
+  );
+}
+
 function Index() {
   const [categoria, setCategoria] = useState<Categoria>("Todos");
   const visiveis = categoria === "Todos" ? produtos : produtos.filter((p) => p.categoria === categoria);
   return (
     <div className="overflow-x-clip bg-background pb-16 md:pb-0">
+      <Preloader />
       <Nav />
       <MobileBar />
       <FloatingWhatsApp />
@@ -360,7 +429,7 @@ function Index() {
 
       <Statement />
 
-      <section id="catalogo" className="scroll-mt-14 border-t border-gold/40 px-5 py-16 md:scroll-mt-16 md:py-24">
+      <section id="catalogo" className="scroll-mt-20 border-t border-gold/40 px-5 py-16 md:scroll-mt-28 md:py-24">
         <div className="mx-auto max-w-6xl">
           <div className="mb-8 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
             <div>
@@ -382,7 +451,7 @@ function Index() {
               ))}
             </TabsList>
           </Tabs>
-          <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-3">
             {visiveis.map((p, i) => (
               <Card
                 key={p.nome}
@@ -399,22 +468,25 @@ function Index() {
                     {String(i + 1).padStart(2, "0")}
                   </span>
                 </div>
-                <CardHeader className="px-5 pt-5 pb-0">
+                <CardHeader className="px-4 pt-4 pb-0 sm:px-5 sm:pt-5">
                   <div className="flex items-start justify-between gap-3">
-                    <CardTitle className="font-serif text-2xl font-normal leading-tight tracking-normal text-primary">
+                    <CardTitle className="font-serif text-lg font-normal leading-tight tracking-normal text-primary sm:text-2xl">
                       {p.nome}
                     </CardTitle>
-                    <Badge variant="secondary" className="mt-1 shrink-0 rounded-full text-[10px] uppercase tracking-[0.15em]">
+                    <Badge variant="secondary" className="mt-1 hidden shrink-0 rounded-full text-[10px] uppercase tracking-[0.15em] sm:inline-flex">
                       {p.categoria}
                     </Badge>
                   </div>
                 </CardHeader>
-                <CardContent className="px-5 pt-2 pb-0">
+                <CardContent className="px-4 pt-2 pb-0 sm:px-5">
+                  {p.preco ? (
+                    <p className="font-serif text-xl text-primary sm:text-2xl">{p.preco}</p>
+                  ) : null}
                   <p className="text-xs leading-relaxed text-muted-foreground">
-                    Consulte tamanhos, cores e disponibilidade com a Jolie.
+                    {p.tamanhos ?? "Consulte tamanhos, cores e disponibilidade com a Jolie."}
                   </p>
                 </CardContent>
-                <CardFooter className="mt-auto flex-col items-stretch gap-3 px-5 pt-4 pb-5">
+                <CardFooter className="mt-auto flex-col items-stretch gap-3 px-4 pt-4 pb-4 sm:px-5 sm:pb-5">
                   <Separator className="bg-gold/40" />
                   <Button asChild className="min-h-12 w-full rounded-none border border-gold bg-primary px-5 text-[10px] font-medium uppercase tracking-[0.2em] text-primary-foreground hover:bg-wine-mid">
                     <a
@@ -433,24 +505,44 @@ function Index() {
         </div>
       </section>
 
-      <section id="sobre" className="scroll-mt-14 bg-nude px-5 py-16 md:scroll-mt-16 md:py-20">
+      <section aria-label="Formas de pagamento" className="border-t border-gold/40 bg-background px-5 py-14 md:py-16">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-xs uppercase tracking-[0.35em] text-rose">Pagamento</p>
+          <h2 className="mt-3 font-serif text-3xl text-primary md:text-4xl">Formas de pagamento</h2>
+          <div className="my-6"><Ornament /></div>
+          <PhotoOrPlaceholder src="fomasdepagamento.png" alt="Formas de pagamento aceitas pela Jolie Boutique" label="Formas de pagamento" className="aspect-[3/1] w-full" />
+          <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
+            O pagamento é combinado no atendimento pelo WhatsApp, junto com o prazo de envio.
+          </p>
+        </div>
+      </section>
+
+      <section id="sobre" className="scroll-mt-20 bg-nude px-5 py-16 md:scroll-mt-28 md:py-20">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-xs uppercase tracking-[0.35em] text-rose">Nossa história</p>
           <h2 className="mt-3 font-serif text-5xl text-primary">Sobre a Jolie</h2>
           <div className="my-6"><Ornament /></div>
           <p className="font-serif text-xl leading-relaxed text-wine-mid">
-            Jolie significa “bonita” — e é assim que queremos que você se sinta. Nascida em Leme-SP, a Jolie Boutique seleciona peças de moda íntima que unem conforto, delicadeza e sofisticação.
+            Jolie significa “bonita”. E é assim que queremos que você se sinta. Nascida em Leme-SP, a Jolie Boutique é uma loja de moda feminina que veste a mulher em todos os momentos, da lingerie ao look do dia a dia.
           </p>
           <p className="mt-6 leading-relaxed text-muted-foreground">
-            Nosso atendimento é personalizado pelo WhatsApp: ajudamos você a escolher modelo, tamanho e cor com carinho e discrição, e enviamos para todo o Brasil.
+            Aqui você encontra blusas femininas, pijamas, vestidos, conjuntos e lingerie, peças escolhidas a dedo para unir conforto, qualidade e estilo, sem abrir mão da delicadeza. Cada detalhe é pensado para você se sentir bonita e confiante, seja em casa, no trabalho ou numa ocasião especial.
           </p>
-          <Button asChild size="lg" className="mt-10 min-h-12 rounded-none border border-gold bg-primary px-7 text-xs font-medium uppercase tracking-[0.2em] text-primary-foreground hover:bg-wine-mid">
-            <a href={waLink("Olá, Jolie! Gostaria de um atendimento personalizado.")} target="_blank" rel="noreferrer">Falar com a Jolie</a>
-          </Button>
+          <p className="mt-6 leading-relaxed text-muted-foreground">
+            Nosso atendimento é personalizado pelo WhatsApp: ajudamos você a escolher modelo, tamanho e cor com carinho e discrição, e enviamos para todo o Brasil. Quem é de Leme-SP também pode combinar a retirada direto com a Jolie.
+          </p>
+          <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Button asChild size="lg" className="min-h-12 rounded-none border border-gold bg-primary px-7 text-xs font-medium uppercase tracking-[0.2em] text-primary-foreground hover:bg-wine-mid">
+              <a href={waLink("Olá, Jolie! Gostaria de um atendimento personalizado.")} target="_blank" rel="noreferrer">Falar com a Jolie</a>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="min-h-12 rounded-none border-gold px-7 text-xs font-medium uppercase tracking-[0.2em] text-primary hover:bg-nude">
+              <a href="#catalogo">Ver o catálogo</a>
+            </Button>
+          </div>
         </div>
       </section>
 
-      <section id="duvidas" className="scroll-mt-14 px-5 py-16 md:scroll-mt-16 md:py-20">
+      <section id="duvidas" className="scroll-mt-20 px-5 py-16 md:scroll-mt-28 md:py-20">
         <div className="mx-auto max-w-3xl">
           <p className="text-center text-xs uppercase tracking-[0.35em] text-rose">Dúvidas frequentes</p>
           <h2 className="mt-3 text-center font-serif text-4xl text-primary md:text-5xl">Perguntas frequentes</h2>
@@ -469,7 +561,7 @@ function Index() {
         </div>
       </section>
 
-      <section id="instagram" className="scroll-mt-14 px-5 py-16 md:scroll-mt-16 md:py-20">
+      <section id="instagram" className="scroll-mt-20 px-5 py-16 md:scroll-mt-28 md:py-20">
         <div className="mx-auto max-w-3xl border border-gold/60 bg-card px-6 py-10 text-center md:py-12">
           <p className="text-xs uppercase tracking-[0.35em] text-rose">Siga a Jolie</p>
           <h2 className="mt-3 break-words font-serif text-3xl text-primary sm:text-5xl">@jo_lie.boutique</h2>
@@ -486,14 +578,26 @@ function Index() {
         </div>
       </section>
 
-      <footer id="contato" className="border-t-2 border-gold bg-primary px-5 py-14 text-center text-primary-foreground">
+      <footer id="contato" className="relative overflow-hidden border-t-2 border-gold bg-primary px-5 py-14 text-center text-primary-foreground">
+        <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <LogoMark className="h-64 w-auto opacity-10 md:h-80" />
+        </div>
+        <div className="relative">
         <Logo className="text-4xl" />
         <div className="my-6"><Ornament /></div>
         <div className="flex flex-col items-center justify-center gap-3 text-sm sm:flex-row sm:gap-10">
           <a href={INSTA} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center hover:text-gold">Instagram @jo_lie.boutique</a>
-          <a href={waLink("Olá, Jolie!")} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center hover:text-gold">WhatsApp (19) 99508-6836</a>
+          <a href={waLink("Olá, Jolie!")} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center hover:text-gold">WhatsApp</a>
+        </div>
+        <div className="mt-6 flex flex-col items-center justify-center gap-3 text-sm sm:flex-row sm:gap-10">
+          <a href="/jolie/privacidade/" className="inline-flex min-h-11 items-center hover:text-gold">Política de Privacidade</a>
+          <a href="/jolie/termos/" className="inline-flex min-h-11 items-center hover:text-gold">Termos de Uso</a>
         </div>
         <p className="mt-8 text-xs tracking-[0.2em] text-gold-light">LEME-SP · ENVIO PARA TODO O BRASIL</p>
+        <p className="mt-4 text-[11px] uppercase tracking-[0.2em] text-white/60">© 2026 Jolie Boutique. Todos os direitos reservados.</p>
+        <p className="mt-2 text-[11px] uppercase tracking-[0.25em] text-white/60">created By: <a href="https://instagram.com/gabriel.lil1" target="_blank" rel="noreferrer" className="text-gold hover:text-gold-light">Gabriel E. S.</a></p>
+        <p className="mt-2 text-[11px] uppercase tracking-[0.25em] text-white/40">SEO</p>
+        </div>
       </footer>
     </div>
   );

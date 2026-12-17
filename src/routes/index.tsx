@@ -36,7 +36,7 @@ const produtos: {
   { nome: "Regata Básica", img: "blusinhas-regata.avif", categoria: "Blusinhas" },
   { nome: "Bota com Pedrarias", img: "acessorios-bota-pedrarias.avif", categoria: "Acessórios" },
   { nome: "Blusinha Curinga", img: "blusinhas-curinga-1.avif", categoria: "Blusinhas" },
-  { nome: "Lingerie de Renda", img: "moda-intima-lingerie-renda-1.avif", categoria: "Moda íntima" },
+  { nome: "Conjunto de Renda Preto", img: "moda-intima-lingerie-renda-2.avif", categoria: "Moda íntima" },
   { nome: "Conjunto Short Doll de Renda", img: "pijama-short-doll-renda.avif", categoria: "Pijamas" },
   { nome: "Top Cropped Corselete Preto", img: "blusinhas-top-cropped-corselete-1.avif", categoria: "Blusinhas" },
   { nome: "Conjunto Preto", img: "moda-intima-conjunto-preto.avif", categoria: "Moda íntima", tamanhos: "Tamanho GG" },

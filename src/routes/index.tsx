@@ -92,15 +92,34 @@ function PhotoOrPlaceholder({
   alt,
   label,
   className = "",
+  reveal = false,
 }: {
   src: string;
   alt: string;
   label: string;
   className?: string;
+  reveal?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
+  const [visible, setVisible] = useState(!reveal);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!reveal || visible || !ref.current) return;
+    const el = ref.current;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.15 },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [reveal, visible]);
   return (
-    <div className={`relative overflow-hidden bg-nude ${className}`}>
+    <div ref={ref} className={`relative overflow-hidden bg-nude ${reveal ? `reveal-mask ${visible ? "is-visible" : ""}` : ""} ${className}`}>
       {!failed ? (
         <img
           src={src}
@@ -133,22 +152,22 @@ function CategoryStrip({ onSelect }: { onSelect: (c: Categoria) => void }) {
             Ver tudo →
           </a>
         </div>
-        <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0 sm:pb-0 sm:scroll-px-0 [&::-webkit-scrollbar]:hidden">
+        <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-px-5 px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0 sm:pb-0 sm:scroll-px-0 [&::-webkit-scrollbar]:hidden">
           {categorias.map((c) => (
             <a
               key={c.nome}
               href="#catalogo"
               onClick={() => onSelect(c.nome)}
-              className="group w-36 shrink-0 snap-start sm:w-auto"
+              className="group w-36 shrink-0 snap-start transition-transform duration-150 active:scale-[0.98] sm:w-auto"
             >
               <div className="relative">
-                <PhotoOrPlaceholder src={c.img} alt={c.nome} label={c.nome} className="aspect-[3/4] transition-transform duration-700 ease-out group-hover:scale-[1.02]" />
+                <PhotoOrPlaceholder src={c.img} alt={c.nome} label={c.nome} reveal className="aspect-[3/4] transition-transform duration-400 ease-out group-hover:scale-[1.02]" />
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary/85 to-transparent px-3 pb-3 pt-10 text-left font-serif text-lg leading-tight text-white">
                   {c.nome}
                 </span>
               </div>
               <span className="mt-3 flex min-h-11 items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-rose transition-colors group-hover:text-primary">
-                Explorar <span aria-hidden className="transition-transform duration-500 group-hover:translate-x-1">→</span>
+                Explorar <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span>
               </span>
             </a>
           ))}
@@ -258,8 +277,9 @@ function Nav() {
         </nav>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="-mr-2 text-gold hover:bg-white/10 hover:text-gold md:hidden" aria-label="Abrir menu">
-              <Menu className="size-6" strokeWidth={1.5} />
+            <Button variant="ghost" size="icon" className="relative -mr-2 size-11 text-gold transition-transform duration-150 hover:bg-white/10 hover:text-gold active:scale-95 md:hidden" aria-label="Abrir menu">
+              <Menu className={`absolute size-6 transition-all duration-200 ${open ? "rotate-90 opacity-0 blur-sm" : "rotate-0 opacity-100 blur-0"}`} strokeWidth={1.5} />
+              <X className={`absolute size-6 transition-all duration-200 ${open ? "rotate-0 opacity-100 blur-0" : "-rotate-90 opacity-0 blur-sm"}`} strokeWidth={1.5} />
             </Button>
           </SheetTrigger>
           <SheetContent side="right" className="flex w-[85vw] max-w-sm flex-col border-l border-gold/50 bg-primary p-0 text-primary-foreground [&>button.absolute]:hidden">
@@ -292,7 +312,7 @@ function Nav() {
 }
 
 function MobileBar() {
-  const item = "flex min-h-14 flex-col items-center justify-center gap-1 text-[10px] uppercase tracking-[0.15em]";
+  const item = "flex min-h-14 flex-col items-center justify-center gap-1 text-[10px] uppercase tracking-[0.15em] transition-transform duration-150 active:scale-95";
   return (
     <nav aria-label="Atalhos" className="fixed inset-x-0 bottom-0 z-40 border-t border-gold/50 bg-primary pb-[env(safe-area-inset-bottom)] text-primary-foreground md:hidden">
       <div className="grid grid-cols-4">
@@ -313,7 +333,7 @@ function FloatingWhatsApp() {
       asChild
       size="icon"
       aria-label="Falar no WhatsApp"
-      className="fixed bottom-5 right-5 z-40 hidden size-14 rounded-full bg-[#25D366] text-white shadow-lg shadow-black/25 hover:bg-[#1eb856] md:inline-flex"
+      className="fixed bottom-5 right-5 z-40 hidden size-14 rounded-full bg-[#25D366] text-white shadow-lg shadow-black/25 transition-transform duration-150 hover:bg-[#1eb856] active:scale-95 md:inline-flex"
     >
       <a href={waLink("Olá, Jolie! Vim pelo site e gostaria de atendimento.")} target="_blank" rel="noreferrer">
         <MessageCircle className="size-6" />
@@ -402,7 +422,7 @@ function Preloader() {
   return (
     <div
       aria-hidden
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-primary transition-transform duration-700 ease-in-out ${subindo ? "-translate-y-full" : "translate-y-0"}`}
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-primary transition-transform duration-400 ease-in-out ${subindo ? "-translate-y-full" : "translate-y-0"}`}
     >
       <LogoMark className="h-20 w-auto animate-pulse" />
       <span className="mt-8 block h-px w-24 overflow-hidden bg-white/15">
@@ -413,8 +433,73 @@ function Preloader() {
   );
 }
 
+type Produto = (typeof produtos)[number];
+
+/** Cartão expandindo: tocar na foto abre a peça grande, com o fundo escurecido
+ *  e desfocado pra focar só nela. */
+function ProdutoModal({ produto, onClose }: { produto: Produto; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={produto.nome}
+      className="backdrop-in fixed inset-0 z-[90] flex items-end justify-center bg-primary/70 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:items-center"
+      onClick={onClose}
+    >
+      <div
+        className="modal-in relative w-full max-w-md overflow-hidden rounded-2xl border border-gold/60 bg-card shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="relative aspect-[3/4] max-h-[62svh] w-full overflow-hidden bg-nude">
+          <PhotoOrPlaceholder src={produto.img} alt={produto.nome} label={produto.nome} className="size-full" />
+          <Badge variant="secondary" className="absolute left-4 top-4 rounded-full text-[10px] uppercase tracking-[0.15em]">
+            {produto.categoria}
+          </Badge>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar"
+            className="absolute right-3 top-3 flex size-11 items-center justify-center rounded-full bg-primary/80 text-gold backdrop-blur-sm transition-transform duration-150 active:scale-95"
+          >
+            <X className="size-5" />
+          </button>
+        </div>
+        <div className="px-5 pb-5 pt-4">
+          <h3 className="font-serif text-2xl leading-tight text-primary">{produto.nome}</h3>
+          {produto.preco ? <p className="mt-1 font-serif text-2xl text-primary">{produto.preco}</p> : null}
+          <p className="mt-1 text-sm text-muted-foreground">
+            {produto.tamanhos ?? "Consulte tamanhos, cores e disponibilidade com a Jolie."}
+          </p>
+          <Button asChild className="mt-4 min-h-12 w-full rounded-none border border-gold bg-primary px-5 text-[11px] font-medium uppercase tracking-[0.2em] text-primary-foreground transition-transform duration-150 hover:bg-wine-mid active:scale-[0.98]">
+            <a
+              href={waLink(`Olá, Jolie! Tenho interesse na peça "${produto.nome}" que vi no catálogo do site. Poderia me passar mais informações?`)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Consultar no WhatsApp
+            </a>
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Index() {
   const [categoria, setCategoria] = useState<Categoria>("Todos");
+  const [produtoAberto, setProdutoAberto] = useState<Produto | null>(null);
   const visiveis = categoria === "Todos" ? produtos : produtos.filter((p) => p.categoria === categoria);
   return (
     <div className="overflow-x-clip bg-background pb-16 md:pb-0">
@@ -422,6 +507,7 @@ function Index() {
       <Nav />
       <MobileBar />
       <FloatingWhatsApp />
+      {produtoAberto && <ProdutoModal produto={produtoAberto} onClose={() => setProdutoAberto(null)} />}
       <Hero />
 
       <CategoryStrip onSelect={setCategoria} />
@@ -443,7 +529,7 @@ function Index() {
                 <TabsTrigger
                   key={c}
                   value={c}
-                  className="rounded-none px-4 py-2 text-[11px] uppercase tracking-[0.2em] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                  className="min-h-11 rounded-none px-4 py-2 text-[11px] uppercase tracking-[0.2em] transition-transform duration-150 active:scale-95 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
                 >
                   {c}
                 </TabsTrigger>
@@ -454,10 +540,15 @@ function Index() {
             {visiveis.map((p, i) => (
               <Card
                 key={p.nome}
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gold/50 bg-card shadow-sm transition-all duration-500 ease-out hover:-translate-y-1 hover:border-gold hover:shadow-lg hover:shadow-wine-mid/15"
+                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gold/50 bg-card shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:border-gold hover:shadow-lg hover:shadow-wine-mid/15"
               >
-                <div className="relative aspect-[3/4] w-full overflow-hidden bg-nude">
-                  <PhotoOrPlaceholder src={p.img} alt={p.nome} label={p.nome} className="size-full transition-transform duration-700 ease-out group-hover:scale-105" />
+                <button
+                  type="button"
+                  onClick={() => setProdutoAberto(p)}
+                  aria-label={`Ver ${p.nome} maior`}
+                  className="relative block aspect-[3/4] w-full cursor-pointer overflow-hidden bg-nude text-left transition-transform duration-150 active:scale-[0.99]"
+                >
+                  <PhotoOrPlaceholder src={p.img} alt={p.nome} label={p.nome} reveal className="size-full transition-transform duration-400 ease-out group-hover:scale-105" />
                   {i === 0 && categoria === "Todos" && (
                     <Badge className="absolute left-4 top-4 rounded-none border border-gold bg-card px-3 py-1 text-[10px] uppercase tracking-[0.3em] text-primary">
                       Destaque
@@ -466,7 +557,7 @@ function Index() {
                   <span className="absolute bottom-4 right-4 font-serif text-sm italic text-white drop-shadow">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                </div>
+                </button>
                 <CardHeader className="px-4 pt-4 pb-0 sm:px-5 sm:pt-5">
                   <div className="flex items-start justify-between gap-3">
                     <CardTitle className="font-serif text-lg font-normal leading-tight tracking-normal text-primary sm:text-2xl">
@@ -487,14 +578,14 @@ function Index() {
                 </CardContent>
                 <CardFooter className="mt-auto flex-col items-stretch gap-3 px-4 pt-4 pb-4 sm:px-5 sm:pb-5">
                   <Separator className="bg-gold/40" />
-                  <Button asChild className="min-h-12 w-full rounded-none border border-gold bg-primary px-5 text-[10px] font-medium uppercase tracking-[0.2em] text-primary-foreground hover:bg-wine-mid">
+                  <Button asChild className="min-h-12 w-full rounded-none border border-gold bg-primary px-5 text-[10px] font-medium uppercase tracking-[0.2em] text-primary-foreground transition-transform duration-150 hover:bg-wine-mid active:scale-[0.98]">
                     <a
                       href={waLink(`Olá, Jolie! Tenho interesse na peça "${p.nome}" que vi no catálogo do site. Poderia me passar mais informações?`)}
                       target="_blank"
                       rel="noreferrer"
                     >
                       Consultar no WhatsApp
-                      <span aria-hidden className="transition-transform duration-500 group-hover:translate-x-1">→</span>
+                      <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span>
                     </a>
                   </Button>
                 </CardFooter>

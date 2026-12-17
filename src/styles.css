@@ -170,3 +170,59 @@
     scroll-behavior: smooth;
   }
 }
+
+@keyframes preloader-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Revelar com máscara: a foto abre igual cortina, da esquerda pra direita */
+.reveal-mask {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 400ms ease-out;
+}
+.reveal-mask.is-visible {
+  clip-path: inset(0 0 0 0);
+}
+
+/* Cartão expandindo com leve efeito elástico */
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+.modal-in {
+  animation: modal-in 300ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.backdrop-in {
+  animation: backdrop-in 200ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-mask {
+    clip-path: none;
+    transition: none;
+  }
+  .modal-in,
+  .backdrop-in {
+    animation: none;
+  }
+}

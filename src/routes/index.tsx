@@ -118,7 +118,7 @@ function PhotoOrPlaceholder({
           obs.disconnect();
         }
       },
-      { threshold: 0.15 },
+      { threshold: 0, rootMargin: "0px 0px 600px 0px" },
     );
     obs.observe(el);
     const seguranca = setTimeout(() => setEstado("revelando"), 4000);
@@ -133,7 +133,8 @@ function PhotoOrPlaceholder({
         <img
           src={src}
           alt={alt}
-          loading="lazy"
+          loading={reveal ? "eager" : "lazy"}
+          decoding="async"
           onError={() => setFailed(true)}
           className="size-full object-cover"
         />

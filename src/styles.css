@@ -183,7 +183,7 @@
 /* Revelar com máscara: a foto abre igual cortina, da esquerda pra direita */
 .reveal-mask {
   clip-path: inset(0 100% 0 0);
-  transition: clip-path 400ms ease-out;
+  transition: clip-path 250ms ease-out;
 }
 .reveal-mask.is-visible {
   clip-path: inset(0 0 0 0);

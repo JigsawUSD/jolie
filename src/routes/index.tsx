@@ -41,13 +41,11 @@ const produtos: {
   { nome: "Top Cropped Corselete Preto", img: "blusinhas-top-cropped-corselete-1.avif", categoria: "Blusinhas" },
   { nome: "Meias", img: "acessorios-meias.avif", categoria: "Acessórios" },
   { nome: "Kit Lingerie Preta e Body Splash", img: "moda-intima-kit-lingerie-preta-body-splash.avif", categoria: "Moda íntima" },
-  { nome: "Blusa Regata TXC", img: "blusinhas-regata-txc-1.avif", categoria: "Blusinhas" },
+  { nome: "Blusa Regata TXC", img: "blusinhas-regata-txc-1.avif", categoria: "Blusinhas", fotos: ["blusinhas-regata-txc-1.avif", "blusinhas-canelada-preta-1.avif", "blusinhas-country.avif"] },
   { nome: "Blusa Gola Alta Marrom", img: "blusinhas-gola-alta-marrom-1.avif", categoria: "Blusinhas" },
-  { nome: "Blusa Canelada Preta", img: "blusinhas-canelada-preta-1.avif", categoria: "Blusinhas" },
   { nome: "Muscle Tee Preta", img: "blusinhas-muscle-tee-preta.avif", categoria: "Blusinhas" },
   { nome: "Tee Nada Básica", img: "blusinhas-tee.avif", categoria: "Blusinhas", tamanhos: "Tamanhos M e G" },
   { nome: "Blusa Gola Alta", img: "blusinhas-gola-alta.avif", categoria: "Blusinhas", tamanhos: "Tamanhos P ao GG" },
-  { nome: "Blusa Country", img: "blusinhas-country.avif", categoria: "Blusinhas" },
 ];
 
 const categorias: { nome: Exclude<Categoria, "Todos">; img: string }[] = [

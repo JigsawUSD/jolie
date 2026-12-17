@@ -15,13 +15,13 @@ A Jolie Boutique é uma boutique de moda feminina de Leme, no interior de São P
 
 ## Categorias e produtos
 
-O catálogo da Jolie Boutique tem 19 produtos com fotos reais, separados em cinco categorias:
+O catálogo da Jolie Boutique tem 18 produtos com fotos reais, separados em cinco categorias:
 
 ### Blusinhas
 Blusinhas femininas, muscle tee, regata, top cropped e blusa de gola alta.
 - Muscle Tee Vermelha: R$ 40,00, tamanhos M e G
 - Blusinha Delicada, Blusinha Charmosa
-- Regata Básica, Blusa Regata TXC
+- Blusa Regata TXC
 - Top Cropped Corselete Preto
 - Muscle Tee Preta (tamanhos M e G)
 - Blusa Gola Alta Marrom (tamanhos P ao GG)

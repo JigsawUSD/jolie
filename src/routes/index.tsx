@@ -101,25 +101,34 @@ function PhotoOrPlaceholder({
   reveal?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
-  const [visible, setVisible] = useState(!reveal);
+  // Começa visível: a máscara só esconde via JS, pra foto nunca sumir
+  // se o script atrasar ou o navegador estiver com cache antigo.
+  const [estado, setEstado] = useState<"visivel" | "escondido" | "revelando">("visivel");
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!reveal || visible || !ref.current) return;
+    if (!reveal || !ref.current) return;
     const el = ref.current;
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.9) return;
+    setEstado("escondido");
     const obs = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
-          setVisible(true);
+          setEstado("revelando");
           obs.disconnect();
         }
       },
       { threshold: 0.15 },
     );
     obs.observe(el);
-    return () => obs.disconnect();
-  }, [reveal, visible]);
+    const seguranca = setTimeout(() => setEstado("revelando"), 4000);
+    return () => {
+      obs.disconnect();
+      clearTimeout(seguranca);
+    };
+  }, [reveal]);
   return (
-    <div ref={ref} className={`relative overflow-hidden bg-nude ${reveal ? `reveal-mask ${visible ? "is-visible" : ""}` : ""} ${className}`}>
+    <div ref={ref} className={`relative overflow-hidden bg-nude ${reveal && estado !== "visivel" ? `reveal-mask ${estado === "revelando" ? "is-visible" : ""}` : ""} ${className}`}>
       {!failed ? (
         <img
           src={src}

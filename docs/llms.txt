@@ -15,7 +15,7 @@ A Jolie Boutique é uma boutique de moda feminina de Leme, no interior de São P
 
 ## Categorias e produtos
 
-O catálogo da Jolie Boutique tem 29 produtos com fotos reais, separados em cinco categorias:
+O catálogo da Jolie Boutique tem 28 produtos com fotos reais, separados em cinco categorias:
 
 ### Blusinhas
 Blusinhas femininas, muscle tee, regata, top cropped e blusa de gola alta.
@@ -42,7 +42,7 @@ Lingerie, calcinha e conjunto de lingerie com renda.
 
 ### Pijamas
 Pijama feminino e conjunto short doll.
-- Pijama de Alcinha, Pijama Estampado
+- Pijama de Alcinha Estampado
 - Conjunto Short Doll de Renda
 
 ### Acessórios

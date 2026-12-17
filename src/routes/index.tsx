@@ -32,7 +32,6 @@ const produtos: {
   { nome: "Calcinha Preta com Acabamento Lilás", img: "moda-intima-calcinha-preta.avif", categoria: "Moda íntima" },
   { nome: "Shorts de Alfaiataria", img: "shorts-alfaiataria.avif", categoria: "Shorts" },
   { nome: "Blusinha Charmosa", img: "blusinhas-26out-1.avif", categoria: "Blusinhas" },
-  { nome: "Pijama Estampado", img: "pijama-estampado-1.avif", categoria: "Pijamas" },
   { nome: "Calcinhas", img: "moda-intima-calcinhas.avif", categoria: "Moda íntima" },
   { nome: "Regata Básica", img: "blusinhas-regata.avif", categoria: "Blusinhas" },
   { nome: "Bota com Pedrarias", img: "acessorios-bota-pedrarias.avif", categoria: "Acessórios" },

@@ -25,7 +25,7 @@ const produtos: {
   tamanhos?: string;
   fotos?: string[];
 }[] = [
-  { nome: "Muscle Tee Vermelha", img: "look-muscle-tee-vermelha-shorts-branco-1.avif", categoria: "Blusinhas", preco: "R$ 40,00", tamanhos: "Tamanhos M e G", fotos: ["look-muscle-tee-vermelha-shorts-branco-1.avif", "look-muscle-tee-vermelha-shorts-branco-2.avif"] },
+  { nome: "Muscle Tee Vermelha", img: "look-muscle-tee-vermelha-shorts-branco-1.avif", categoria: "Blusinhas", preco: "R$ 40,00", tamanhos: "Tamanhos M e G" },
   { nome: "Shorts de Alfaiataria Branco", img: "shorts-alfaiataria-branco-cinto.avif", categoria: "Shorts", preco: "R$ 54,00", tamanhos: "Tamanhos P, M, G e GG" },
   { nome: "Lingerie", img: "moda-intima-lingerie-1.avif", categoria: "Moda íntima" },
   { nome: "Pijama de Alcinha", img: "pijama-alcinha.avif", categoria: "Pijamas" },
@@ -44,7 +44,7 @@ const produtos: {
   { nome: "Blusa Regata TXC", img: "blusinhas-regata-txc-1.avif", categoria: "Blusinhas" },
   { nome: "Blusa Gola Alta Marrom", img: "blusinhas-gola-alta-marrom-1.avif", categoria: "Blusinhas" },
   { nome: "Blusa Canelada Preta", img: "blusinhas-canelada-preta-1.avif", categoria: "Blusinhas" },
-  { nome: "Muscle Tee Preta", img: "blusinhas-muscle-tee-preta.avif", categoria: "Blusinhas", fotos: ["blusinhas-muscle-tee-preta.avif", "blusinhas-muscle-tee-1.avif", "blusinhas-muscle-tee-2.avif", "blusinhas-muscle-tee-3.avif"] },
+  { nome: "Muscle Tee Preta", img: "blusinhas-muscle-tee-preta.avif", categoria: "Blusinhas" },
   { nome: "Tee Nada Básica", img: "blusinhas-tee.avif", categoria: "Blusinhas", tamanhos: "Tamanhos M e G" },
   { nome: "Blusa Gola Alta", img: "blusinhas-gola-alta.avif", categoria: "Blusinhas", tamanhos: "Tamanhos P ao GG" },
   { nome: "Blusa Country", img: "blusinhas-country.avif", categoria: "Blusinhas" },

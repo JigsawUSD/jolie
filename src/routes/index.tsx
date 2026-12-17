@@ -43,8 +43,7 @@ const produtos: {
   { nome: "Kit Lingerie Preta e Body Splash", img: "moda-intima-kit-lingerie-preta-body-splash.avif", categoria: "Moda íntima" },
   { nome: "Blusa Regata TXC", img: "blusinhas-regata-txc-1.avif", categoria: "Blusinhas", fotos: ["blusinhas-regata-txc-1.avif", "blusinhas-canelada-preta-1.avif", "blusinhas-country.avif"] },
   { nome: "Blusa Gola Alta Marrom", img: "blusinhas-gola-alta-marrom-1.avif", categoria: "Blusinhas" },
-  { nome: "Muscle Tee Preta", img: "blusinhas-muscle-tee-preta.avif", categoria: "Blusinhas" },
-  { nome: "Tee Nada Básica", img: "blusinhas-tee.avif", categoria: "Blusinhas", tamanhos: "Tamanhos M e G" },
+  { nome: "Muscle Tee Preta", img: "blusinhas-tee.avif", categoria: "Blusinhas", tamanhos: "Tamanhos M e G", fotos: ["blusinhas-tee.avif", "blusinhas-muscle-tee-preta.avif"] },
   { nome: "Blusa Gola Alta", img: "blusinhas-gola-alta.avif", categoria: "Blusinhas", tamanhos: "Tamanhos P ao GG" },
 ];
 

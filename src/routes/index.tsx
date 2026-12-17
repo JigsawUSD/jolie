@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Home, LayoutGrid, Heart, MessageCircle, Menu, X, Truck, Sparkles, HeartHandshake } from "lucide-react";
+import { Home, LayoutGrid, Heart, MessageCircle, Menu, X, Truck, Sparkles, HeartHandshake, ChevronLeft, ChevronRight } from "lucide-react";
 import { Sheet, SheetTrigger, SheetContent, SheetTitle, SheetDescription, SheetClose } from "@/components/ui/sheet";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,8 +23,9 @@ const produtos: {
   categoria: Exclude<Categoria, "Todos">;
   preco?: string;
   tamanhos?: string;
+  fotos?: string[];
 }[] = [
-  { nome: "Muscle Tee Vermelha", img: "look-muscle-tee-vermelha-shorts-branco-1.avif", categoria: "Blusinhas", preco: "R$ 40,00", tamanhos: "Tamanhos M e G" },
+  { nome: "Muscle Tee Vermelha", img: "look-muscle-tee-vermelha-shorts-branco-1.avif", categoria: "Blusinhas", preco: "R$ 40,00", tamanhos: "Tamanhos M e G", fotos: ["look-muscle-tee-vermelha-shorts-branco-1.avif", "look-muscle-tee-vermelha-shorts-branco-2.avif"] },
   { nome: "Shorts de Alfaiataria Branco", img: "shorts-alfaiataria-branco-cinto.avif", categoria: "Shorts", preco: "R$ 54,00", tamanhos: "Tamanhos P, M, G e GG" },
   { nome: "Lingerie", img: "moda-intima-lingerie-1.avif", categoria: "Moda íntima" },
   { nome: "Pijama de Alcinha", img: "pijama-alcinha.avif", categoria: "Pijamas" },
@@ -36,14 +37,14 @@ const produtos: {
   { nome: "Regata Básica", img: "blusinhas-regata.avif", categoria: "Blusinhas" },
   { nome: "Bota com Pedrarias", img: "acessorios-bota-pedrarias.avif", categoria: "Acessórios" },
   { nome: "Conjunto de Renda Preto", img: "moda-intima-lingerie-renda-2.avif", categoria: "Moda íntima" },
-  { nome: "Conjunto Short Doll de Renda", img: "pijama-short-doll-renda.avif", categoria: "Pijamas", tamanhos: "Tamanho GG" },
+  { nome: "Conjunto Short Doll de Renda", img: "pijama-short-doll-renda.avif", categoria: "Pijamas", tamanhos: "Tamanho GG", fotos: ["pijama-short-doll-renda.avif", "moda-intima-conjunto-preto.avif"] },
   { nome: "Top Cropped Corselete Preto", img: "blusinhas-top-cropped-corselete-1.avif", categoria: "Blusinhas" },
   { nome: "Meias", img: "acessorios-meias.avif", categoria: "Acessórios" },
   { nome: "Kit Lingerie Preta e Body Splash", img: "moda-intima-kit-lingerie-preta-body-splash.avif", categoria: "Moda íntima" },
   { nome: "Blusa Regata TXC", img: "blusinhas-regata-txc-1.avif", categoria: "Blusinhas" },
   { nome: "Blusa Gola Alta Marrom", img: "blusinhas-gola-alta-marrom-1.avif", categoria: "Blusinhas" },
   { nome: "Blusa Canelada Preta", img: "blusinhas-canelada-preta-1.avif", categoria: "Blusinhas" },
-  { nome: "Muscle Tee Preta", img: "blusinhas-muscle-tee-preta.avif", categoria: "Blusinhas" },
+  { nome: "Muscle Tee Preta", img: "blusinhas-muscle-tee-preta.avif", categoria: "Blusinhas", fotos: ["blusinhas-muscle-tee-preta.avif", "blusinhas-muscle-tee-1.avif", "blusinhas-muscle-tee-2.avif", "blusinhas-muscle-tee-3.avif"] },
   { nome: "Tee Nada Básica", img: "blusinhas-tee.avif", categoria: "Blusinhas", tamanhos: "Tamanhos M e G" },
   { nome: "Blusa Gola Alta", img: "blusinhas-gola-alta.avif", categoria: "Blusinhas", tamanhos: "Tamanhos P ao GG" },
   { nome: "Blusa Country", img: "blusinhas-country.avif", categoria: "Blusinhas" },
@@ -443,6 +444,10 @@ type Produto = (typeof produtos)[number];
 /** Cartão expandindo: tocar na foto abre a peça grande, com o fundo escurecido
  *  e desfocado pra focar só nela. */
 function ProdutoModal({ produto, onClose }: { produto: Produto; onClose: () => void }) {
+  const fotos = produto.fotos && produto.fotos.length > 1 ? produto.fotos : [produto.img];
+  const [indice, setIndice] = useState(0);
+  const toqueX = useRef<number | null>(null);
+  const ir = (n: number) => setIndice((i) => (i + n + fotos.length) % fotos.length);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -467,11 +472,60 @@ function ProdutoModal({ produto, onClose }: { produto: Produto; onClose: () => v
         className="modal-in relative w-full max-w-md overflow-hidden rounded-2xl border border-gold/60 bg-card shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative aspect-[3/4] max-h-[62svh] w-full overflow-hidden bg-nude">
-          <PhotoOrPlaceholder src={produto.img} alt={produto.nome} label={produto.nome} className="size-full" />
+        <div
+          className="relative aspect-[3/4] max-h-[62svh] w-full overflow-hidden bg-nude"
+          onTouchStart={(e) => { toqueX.current = e.touches[0].clientX; }}
+          onTouchEnd={(e) => {
+            if (toqueX.current === null || fotos.length < 2) return;
+            const dx = e.changedTouches[0].clientX - toqueX.current;
+            if (Math.abs(dx) > 40) ir(dx < 0 ? 1 : -1);
+            toqueX.current = null;
+          }}
+        >
+          <div
+            className="flex size-full transition-transform duration-300 ease-out"
+            style={{ transform: `translateX(-${indice * 100}%)` }}
+          >
+            {fotos.map((foto) => (
+              <div key={foto} className="size-full shrink-0">
+                <PhotoOrPlaceholder src={foto} alt={produto.nome} label={produto.nome} className="size-full" />
+              </div>
+            ))}
+          </div>
           <Badge variant="secondary" className="absolute left-4 top-4 rounded-full text-[10px] uppercase tracking-[0.15em]">
             {produto.categoria}
           </Badge>
+          {fotos.length > 1 ? (
+            <>
+              <button
+                type="button"
+                onClick={() => ir(-1)}
+                aria-label="Foto anterior"
+                className="absolute left-3 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-primary/80 text-gold backdrop-blur-sm transition-transform duration-150 active:scale-95"
+              >
+                <ChevronLeft className="size-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => ir(1)}
+                aria-label="Próxima foto"
+                className="absolute right-3 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-primary/80 text-gold backdrop-blur-sm transition-transform duration-150 active:scale-95"
+              >
+                <ChevronRight className="size-5" />
+              </button>
+              <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-primary/70 px-2.5 py-1.5 backdrop-blur-sm">
+                {fotos.map((foto, i) => (
+                  <button
+                    key={foto}
+                    type="button"
+                    onClick={() => setIndice(i)}
+                    aria-label={`Ver foto ${i + 1} de ${fotos.length}`}
+                    className={`size-2 rounded-full transition-colors ${i === indice ? "bg-gold" : "bg-white/50"}`}
+                  />
+                ))}
+              </div>
+            </>
+          ) : null}
           <button
             type="button"
             onClick={onClose}
@@ -559,6 +613,11 @@ function Index() {
                       Destaque
                     </Badge>
                   )}
+                  {p.fotos && p.fotos.length > 1 ? (
+                    <span className="absolute bottom-4 left-4 rounded-full bg-primary/80 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.15em] text-gold backdrop-blur-sm">
+                      {p.fotos.length} fotos
+                    </span>
+                  ) : null}
                   <span className="absolute bottom-4 right-4 font-serif text-sm italic text-white drop-shadow">
                     {String(i + 1).padStart(2, "0")}
                   </span>
